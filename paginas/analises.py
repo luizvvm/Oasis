@@ -1,6 +1,8 @@
 import plotly.express as px
 import streamlit as st
 
+from utils import GRUPOS_CLIMA, grupo_clima
+
 df = st.session_state["df_filtrado"]
 
 DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
@@ -39,8 +41,8 @@ c2.metric("Vítimas fatais", int(df["mortos"].sum()))
 c3.metric("Feridos graves", int(df["feridos_graves"].sum()))
 c4.metric("Feridos leves", int(df["feridos_leves"].sum()))
 
-tab_temporal, tab_causas, tab_via = st.tabs(
-    ["Horários e dias", "Causas e gravidade", "Via e clima"]
+tab_temporal, tab_causas, tab_clima, tab_via = st.tabs(
+    ["Horários e dias", "Causas e gravidade", "Clima", "Via e municípios"]
 )
 
 with tab_temporal:
@@ -83,15 +85,114 @@ with tab_causas:
     st.dataframe(top_causas.rename(columns={"quantidade": "Total de ocorrências"}),
                  width="stretch", hide_index=True)
 
-with tab_via:
+# Abaixo disso a taxa de mortes por condição oscila demais pra ser comparada
+MIN_OCORRENCIAS_TAXA = 30
+CORES_SEVERIDADE = {
+    "Sem Vítimas": "#2ca02c",
+    "Com Vítimas Feridas": "#ff7f0e",
+    "Com Vítimas Fatais": "#d62728",
+}
+
+with tab_clima:
+    st.caption(
+        "Condição do tempo registrada pela PRF no momento do acidente. "
+        "Use o filtro **Condição meteorológica** na barra lateral para ver só um tipo de tempo "
+        "em todas as páginas, inclusive no mapa."
+    )
+    clima = df.assign(grupo_clima=df["condicao_metereologica"].map(grupo_clima))
+
+    # Comparação direta: tempo seco x chuva
+    por_grupo = clima.groupby("grupo_clima").agg(
+        ocorrencias=("mortos", "size"), mortos=("mortos", "sum"), graves=("feridos_graves", "sum")
+    )
+    cols = st.columns(2)
+    for col, grupo in zip(cols, ["Tempo seco", "Chuva"]):
+        if grupo not in por_grupo.index:
+            col.metric(f"{grupo}: mortes a cada 100 acidentes", "-")
+            continue
+        g = por_grupo.loc[grupo]
+        taxa = g["mortos"] / g["ocorrencias"] * 100
+        col.metric(
+            f"{grupo}: mortes a cada 100 acidentes",
+            f"{taxa:.1f}",
+            help=f"{int(g['mortos'])} mortes em {int(g['ocorrencias'])} acidentes "
+            f"({', '.join(GRUPOS_CLIMA[grupo])}).",
+        )
+
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown("**Condições meteorológicas**")
+        st.markdown("**Ocorrências por condição meteorológica**")
         barras(contagem(df["condicao_metereologica"], "condicao"), "condicao", "#17becf", rotulo="Clima")
     with col2:
-        st.markdown("**Traçado da via**")
-        tracado = contagem(df["tracado_via"].str.replace(";", ", "), "tracado", 6)
-        barras(tracado, "tracado", "#8c564b", rotulo="Traçado")
+        st.markdown("**Gravidade: mortos e feridos graves a cada 100 acidentes**")
+        st.caption(
+            f"Só condições com pelo menos {MIN_OCORRENCIAS_TAXA} acidentes no recorte; "
+            "com poucos casos a taxa muda muito com uma única ocorrência."
+        )
+        taxas = clima.groupby("condicao_metereologica").agg(
+            ocorrencias=("mortos", "size"), mortos=("mortos", "sum"), graves=("feridos_graves", "sum")
+        )
+        taxas = taxas[taxas["ocorrencias"] >= MIN_OCORRENCIAS_TAXA]
+        if taxas.empty:
+            st.info("Nenhuma condição tem acidentes suficientes no recorte atual.")
+        else:
+            taxas["Mortos"] = taxas["mortos"] / taxas["ocorrencias"] * 100
+            taxas["Feridos graves"] = taxas["graves"] / taxas["ocorrencias"] * 100
+            taxas = taxas.sort_values("Mortos", ascending=False).reset_index()
+            longo = taxas.melt(
+                id_vars=["condicao_metereologica", "ocorrencias"],
+                value_vars=["Mortos", "Feridos graves"],
+                var_name="vitimas", value_name="por_100",
+            )
+            fig = px.bar(
+                longo, x="condicao_metereologica", y="por_100", color="vitimas", barmode="group",
+                color_discrete_map={"Mortos": "#d62728", "Feridos graves": "#ff7f0e"},
+                labels={"condicao_metereologica": "Clima", "por_100": "A cada 100 acidentes",
+                        "vitimas": ""},
+                custom_data=["ocorrencias"],
+            )
+            fig.update_traces(
+                hovertemplate="%{x}<br>%{y:.1f} a cada 100 acidentes"
+                "<br>Base: %{customdata[0]} acidentes<extra></extra>"
+            )
+            st.plotly_chart(fig, width="stretch")
+
+    st.markdown("**Severidade dos acidentes em cada condição (%)**")
+    sev = (
+        clima.groupby(["condicao_metereologica", "classificacao_acidente"]).size()
+        .rename("quantidade").reset_index()
+    )
+    sev["percentual"] = sev["quantidade"] / sev.groupby("condicao_metereologica")["quantidade"].transform("sum") * 100
+    ordem = df["condicao_metereologica"].value_counts().index.tolist()
+    fig = px.bar(
+        sev, y="condicao_metereologica", x="percentual", color="classificacao_acidente",
+        orientation="h", color_discrete_map=CORES_SEVERIDADE,
+        category_orders={"condicao_metereologica": ordem,
+                         "classificacao_acidente": list(CORES_SEVERIDADE)},
+        labels={"condicao_metereologica": "Clima", "percentual": "% dos acidentes",
+                "classificacao_acidente": "Classificação"},
+        custom_data=["quantidade"],
+    )
+    fig.update_traces(hovertemplate="%{y}: %{x:.1f}% (%{customdata[0]} acidentes)<extra></extra>")
+    st.plotly_chart(fig, width="stretch")
+
+    st.markdown("**Clima x fase do dia (número de acidentes)**")
+    cruzado = (
+        df.groupby(["condicao_metereologica", "fase_dia"]).size().unstack(fill_value=0)
+        .reindex(index=ordem)
+    )
+    fases = [f for f in ["Amanhecer", "Pleno dia", "Anoitecer", "Plena Noite"] if f in cruzado.columns]
+    cruzado = cruzado[fases + [c for c in cruzado.columns if c not in fases]]
+    fig = px.imshow(
+        cruzado, text_auto=True, aspect="auto", color_continuous_scale="Blues",
+        labels={"x": "Fase do dia", "y": "Clima", "color": "Acidentes"},
+    )
+    st.plotly_chart(fig, width="stretch")
+
+with tab_via:
+    st.markdown("**Traçado da via**")
+    tracado = contagem(df["tracado_via"].str.replace(";", ", "), "tracado", 6)
+    barras(tracado, "tracado", "#8c564b", rotulo="Traçado")
     st.markdown("**Municípios com maior volume de ocorrências**")
     top_mun = contagem(df["municipio"], "Município", 10)
     st.dataframe(top_mun.rename(columns={"quantidade": "Total de acidentes"}),
@@ -106,6 +207,7 @@ COLUNAS_TABELA = {
     "tipo_acidente": "Tipo de acidente",
     "classificacao_acidente": "Classificação",
     "causa_acidente": "Causa",
+    "condicao_metereologica": "Clima",
     "mortos": "Mortos",
     "feridos": "Feridos",
 }

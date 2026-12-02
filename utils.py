@@ -62,6 +62,7 @@ APOIO_FORA_RJ = [
 def load_data():
     df = pd.read_csv(PASTA / "datatran2026_rj.csv")
     df["data_inversa"] = pd.to_datetime(df["data_inversa"], errors="coerce")
+    df["condicao_metereologica"] = df["condicao_metereologica"].fillna("Ignorado")
     if "hora" not in df.columns:
         df["hora"] = pd.to_datetime(
             df["horario"], format="%H:%M:%S", errors="coerce"
@@ -200,7 +201,55 @@ def filtros_sidebar(df):
     ]
     sel_br = [br for g in sel_grupos for br in grupos[g]]
 
-    return df[df["nome_corredor"].isin(sel_br)].copy()
+    sel_clima = filtro_clima(df)
+
+    return df[
+        df["nome_corredor"].isin(sel_br) & df["condicao_metereologica"].isin(sel_clima)
+    ].copy()
+
+
+# Condições meteorológicas da PRF agrupadas pelo efeito na pista/visibilidade
+GRUPOS_CLIMA = {
+    "Tempo seco": ["Céu Claro", "Sol", "Nublado"],
+    "Chuva": ["Chuva", "Garoa/Chuvisco"],
+    "Visibilidade reduzida / vento": ["Nevoeiro/Neblina", "Vento", "Granizo", "Neve"],
+    "Sem informação": ["Ignorado"],
+}
+
+
+def grupo_clima(condicao):
+    """Devolve o grupo (Tempo seco, Chuva, ...) de uma condição meteorológica."""
+    for grupo, condicoes in GRUPOS_CLIMA.items():
+        if condicao in condicoes:
+            return grupo
+    return "Sem informação"
+
+
+def filtro_clima(df):
+    """Dropdown de condições meteorológicas; devolve as condições marcadas."""
+    existentes = set(df["condicao_metereologica"].dropna().unique())
+    grupos = {
+        g: [c for c in conds if c in existentes] for g, conds in GRUPOS_CLIMA.items()
+    }
+    # Condições novas (ex.: em outro ano da base) não podem sumir do filtro
+    agrupadas = {c for conds in grupos.values() for c in conds}
+    sobras = sorted(existentes - agrupadas)
+    if sobras:
+        grupos["Sem informação"] = grupos["Sem informação"] + sobras
+
+    st.sidebar.markdown("Condição meteorológica:")
+    selecionadas = []
+    with st.sidebar.popover("Escolher condições do tempo", width="stretch"):
+        for grupo, condicoes in grupos.items():
+            if not condicoes:
+                continue
+            st.markdown(f"**{grupo}**")
+            for condicao in condicoes:
+                if st.checkbox(condicao, value=True, key=f"clima_{condicao}"):
+                    selecionadas.append(condicao)
+    total = sum(len(c) for c in grupos.values())
+    st.sidebar.caption(f"{len(selecionadas)} de {total} condições selecionadas")
+    return selecionadas
 
 
 def filtro_tipos_unidade():
