@@ -79,6 +79,7 @@ acidentes["tooltip_html"] = (
     "<b>Acidente em " + df["municipio"].fillna("-") + "</b><br/>"
     + df["tipo_acidente"].fillna("-") + "<br/>"
     + df["nome_corredor"] + " km " + df["km"].astype(str) + "<br/>"
+    + "Clima: " + df["condicao_metereologica"].fillna("-") + "<br/>"
     + "Mortos: " + df["mortos"].astype(str)
     + " | Feridos: " + df["feridos"].astype(str)
 )
