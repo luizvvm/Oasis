@@ -20,7 +20,7 @@ LIMITE_KM_PADRAO = 2.0
 MIN_BATIDAS_PADRAO = 2
 
 
-def _haversine_km(lat1, lon1, lat2, lon2):
+def haversine_km(lat1, lon1, lat2, lon2):
     """Distância em km entre pontos (aceita arrays; faz broadcast)."""
     lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
     a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
@@ -39,7 +39,7 @@ def distancia_ate_unidade_mais_proxima(acidentes, unidades, bloco=2000):
 
     distancias = np.empty(len(lat))
     for i in range(0, len(lat), bloco):
-        d = _haversine_km(lat[i:i + bloco, None], lon[i:i + bloco, None], lat_u[None, :], lon_u[None, :])
+        d = haversine_km(lat[i:i + bloco, None], lon[i:i + bloco, None], lat_u[None, :], lon_u[None, :])
         distancias[i:i + bloco] = d.min(axis=1)
     return distancias
 
@@ -53,7 +53,7 @@ def agrupar_por_proximidade(lat, lon, limite_km):
     lat = np.asarray(lat, dtype=float)
     lon = np.asarray(lon, dtype=float)
     n = len(lat)
-    vizinhos = _haversine_km(lat[:, None], lon[:, None], lat[None, :], lon[None, :]) <= limite_km
+    vizinhos = haversine_km(lat[:, None], lon[:, None], lat[None, :], lon[None, :]) <= limite_km
 
     rotulos = np.full(n, -1)
     grupo = 0

@@ -2,14 +2,15 @@ import streamlit as st
 
 from utils import filtros_sidebar, load_data
 
-st.set_page_config(page_title="Projeto Oasis - Acidentes RJ", page_icon="🚑", layout="wide")
+st.set_page_config(page_title="Projeto Oasis - Saúde e segurança viária", layout="wide")
 
 pg = st.navigation(
     [
-        st.Page("paginas/inicio.py", title="Início", icon="🏠", default=True),
-        st.Page("paginas/mapa.py", title="Mapa", icon="🗺️"),
-        st.Page("paginas/analises.py", title="Análises", icon="📊"),
-        st.Page("paginas/distancia_hospitais.py", title="Distância dos hospitais", icon="🏥"),
+        st.Page("paginas/inicio.py", title="Início", default=True),
+        st.Page("paginas/mapa.py", title="Mapa"),
+        st.Page("paginas/analises.py", title="Análises"),
+        st.Page("paginas/distancia_hospitais.py", title="Distância das unidades"),
+        st.Page("paginas/planejamento_unidades.py", title="Planejamento de unidades"),
     ]
 )
 

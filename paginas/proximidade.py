@@ -5,7 +5,7 @@ from scipy.spatial import cKDTree
 
 from utils import filtro_tipos_unidade, load_hospitals
 
-st.title("🏥 Hospital mais próximo de cada acidente")
+st.title("Hospital mais próximo de cada acidente")
 
 RAIO_TERRA_KM = 6371.0
 
@@ -118,7 +118,7 @@ mapa = pdk.Deck(
 )
 
 st.pydeck_chart(mapa, on_select="rerun", selection_mode="single-object", key="mapa_prox")
-st.caption("🔴 Acidente   🟢 Hospital / pronto-socorro   🔵 UPA (pronto atendimento)   🟠 Apoio fora do RJ")
+st.caption("Acidente   Hospital ou pronto-socorro   UPA (pronto atendimento)   Apoio fora do RJ")
 
 if sel:
     local = " (fora do RJ)" if h["fora_rj"] else ""
