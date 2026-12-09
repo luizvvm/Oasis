@@ -239,7 +239,7 @@ def filtro_clima(df):
 
     st.sidebar.markdown("Condição meteorológica:")
     selecionadas = []
-    with st.sidebar.popover("Escolher condições do tempo", width="stretch"):
+    with st.sidebar.popover("Escolher condições do tempo"):
         for grupo, condicoes in grupos.items():
             if not condicoes:
                 continue
@@ -256,7 +256,7 @@ def filtro_tipos_unidade():
     """Dropdown detalhado de tipos de unidade de saúde; devolve os tipos marcados."""
     st.sidebar.markdown("Tipos de unidade de saúde:")
     selecionados = []
-    with st.sidebar.popover("Escolher tipos de unidade", width="stretch"):
+    with st.sidebar.popover("Escolher tipos de unidade"):
         for grupo, tipos in GRUPOS_UNIDADES.items():
             st.markdown(f"**{grupo}**")
             for tipo in tipos:
