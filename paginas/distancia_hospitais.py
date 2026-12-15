@@ -12,7 +12,7 @@ hospitais = load_hospitals()
 tipos = filtro_tipos_unidade()
 hospitais = hospitais[hospitais["ds_tipo_unidade"].isin(tipos)].copy()
 
-st.title("Distância dos hospitais")
+st.title("Distância das unidades")
 st.caption(
     "Quais ocorrências ficam mais longe das unidades de saúde? "
     "Consulte o mapa e o ranking dos 50 acidentes mais distantes da unidade considerada "
@@ -130,7 +130,7 @@ mapa = pdk.Deck(
 )
 st.pydeck_chart(mapa, height=550)
 st.caption(
-    f"🔴 batidas ({len(top_50)}) | 🔵 hospitais/unidades mais próximos "
+    f"Batidas ({len(top_50)}) | Hospitais/unidades mais próximos "
     f"({len(unidades)}). As linhas ligam cada ocorrência à unidade atribuída."
 )
 
@@ -163,7 +163,7 @@ ranking = top_50[
 ranking.insert(0, "Ordem", range(1, len(ranking) + 1))
 st.dataframe(
     ranking,
-    width="stretch",
+    use_container_width=True,
     hide_index=True,
     column_config={
         "Data": st.column_config.DateColumn("Data", format="DD/MM/YYYY"),

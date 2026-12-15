@@ -16,12 +16,19 @@ st.markdown(
 )
 
 st.title("Projeto Oasis")
-st.subheader("Acidentes nas rodovias federais do Rio de Janeiro e a rede de saúde ao redor")
+st.subheader("Informação para aproximar a saúde de quem precisa")
 st.write(
-    "Este painel reúne os acidentes registrados pela Polícia Rodoviária Federal no estado "
-    "do Rio de Janeiro e os mostra junto dos hospitais e pronto-atendimentos cadastrados no CNES. "
-    "Use as abas para explorar a localização das ocorrências, investigar seus padrões "
-    "e consultar as distâncias às unidades de saúde."
+    "O Projeto Oasis reúne registros de acidentes nas rodovias federais do Rio de Janeiro, "
+    "informações sobre hospitais e unidades de pronto atendimento e as condições do tempo "
+    "observadas no momento de cada ocorrência. A proposta é tornar esses dados mais fáceis "
+    "de explorar e ajudar a identificar onde o acesso à rede de saúde pode merecer atenção."
+)
+st.write(
+    "No painel, é possível acompanhar onde e quando acontecem as batidas, comparar sua "
+    "gravidade e as condições da via, e medir a distância em linha reta até as unidades de "
+    "saúde cadastradas. A ferramenta também permite testar cenários: escolher quantas novas "
+    "unidades de urgência simular e observar quais pontos reduziriam mais a distância "
+    "ponderada pelas ocorrências, pela gravidade, pelo clima e pelo período do dia."
 )
 
 c1, c2, c3, c4 = st.columns(4)
@@ -34,32 +41,58 @@ c4.metric(
 )
 
 st.markdown("---")
-st.markdown("### Como explorar o projeto")
-st.caption("Escolha a aba de acordo com a pergunta que você quer investigar.")
+st.markdown("### O que este painel pode ajudar a investigar")
+st.markdown(
+    "- **Onde o acesso é mais difícil:** compare as ocorrências com a localização das "
+    "unidades de saúde e encontre trechos que ficam mais distantes.\n"
+    "- **Em que condições acontecem as batidas:** explore horários, gravidade, causas, "
+    "características das rodovias e o tempo registrado pela PRF.\n"
+    "- **Como priorizar novas análises:** simule pontos candidatos para unidades de urgência "
+    "e ajuste o peso atribuído à distância, às vítimas, à chuva, à visibilidade e à luz do dia."
+)
+st.info(
+    "As simulações são exploratórias. Os dados disponíveis não incluem população, trânsito, "
+    "rotas por estrada, capacidade de atendimento ou disponibilidade de terrenos. Por isso, "
+    "distâncias são estimativas em linha reta e os pontos propostos precisam de avaliação "
+    "técnica e territorial antes de qualquer decisão."
+)
 
-col_mapa, col_analises, col_distancia = st.columns(3)
+st.markdown("---")
+st.markdown("### Como explorar o projeto")
+st.caption("Comece pela pergunta que você quer responder.")
+
+col_mapa, col_analises, col_distancia, col_planejamento = st.columns(4)
 with col_mapa:
     st.markdown("**Mapa**")
-    st.write("**Onde estão os acidentes?** Explore os pontos, o mapa de calor e as áreas de risco junto das unidades de saúde.")
-    st.page_link("paginas/mapa.py", label="Abrir o mapa", icon="🗺️")
+    st.write("**Onde estão as ocorrências?** Explore os pontos, as concentrações e as áreas mais distantes da rede de saúde.")
+    st.page_link("paginas/mapa.py", label="Abrir o mapa")
 with col_analises:
     st.markdown("**Análises**")
-    st.write("**Quando e em quais condições ocorrem?** Compare horários, dias, causas, gravidade, clima e características das vias.")
-    st.page_link("paginas/analises.py", label="Abrir as análises", icon="📊")
+    st.write("**Quando e em quais condições acontecem?** Compare horários, causas, gravidade, clima e características das vias.")
+    st.page_link("paginas/analises.py", label="Abrir as análises")
 with col_distancia:
-    st.markdown("**Distância dos hospitais**")
-    st.write("**Quais ocorrências ficam mais longe das unidades?** Consulte o mapa e o ranking dos 50 acidentes mais distantes da unidade considerada mais próxima.")
+    st.markdown("**Distância das unidades**")
+    st.write("**Quais ocorrências ficam mais longe?** Consulte o mapa e o ranking das batidas mais distantes da unidade selecionada mais próxima.")
     st.page_link(
         "paginas/distancia_hospitais.py",
         label="Consultar distâncias",
-        icon="🏥",
+    )
+with col_planejamento:
+    st.markdown("**Planejamento de unidades**")
+    st.write(
+        "**Onde uma nova unidade poderia ajudar?** Escolha uma quantidade e compare "
+        "pontos candidatos, com pesos ajustáveis para gravidade, clima e período do dia."
+    )
+    st.page_link(
+        "paginas/planejamento_unidades.py",
+        label="Simular pontos candidatos",
     )
 
 st.markdown("---")
 st.markdown("### De onde vêm os dados")
 st.markdown(
-    "- **Acidentes:** dados abertos da Polícia Rodoviária Federal (PRF), recorte do RJ em 2026.\n"
-    "- **Unidades de saúde:** Cadastro Nacional de Estabelecimentos de Saúde (CNES/DATASUS).\n"
+    "- **Acidentes e condições do tempo:** dados abertos da Polícia Rodoviária Federal (PRF), recorte do RJ em 2026.\n"
+    "- **Unidades de saúde:** Cadastro Nacional de Estabelecimentos de Saúde (CNES/DATASUS), conforme a base disponível.\n"
     "- **Período da base:** "
     + f"{df['data_inversa'].min():%d/%m/%Y} a {df['data_inversa'].max():%d/%m/%Y}.\n"
     + "- **Filtros:** os grupos de rodovias selecionados acompanham a navegação entre Mapa, Análises e Distância dos hospitais."
@@ -67,5 +100,8 @@ st.markdown(
 
 st.markdown("### Sobre o projeto")
 st.write(
-    "Projeto acadêmico de código aberto, feito com Python, Streamlit, Plotly e PyDeck. "
+    "O Oasis é um projeto acadêmico e aberto, desenvolvido em Python com Streamlit, "
+    "Plotly e PyDeck. Seu objetivo é apoiar a leitura dos dados e a conversa sobre "
+    "acesso à saúde e segurança viária no Rio de Janeiro; não substitui planejamento "
+    "público, avaliação profissional ou serviços de emergência."
 )

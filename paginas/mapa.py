@@ -212,19 +212,17 @@ legendas = []
 if mostrar_acidentes:
     if visualizacao == "Mapa de calor":
         legendas.append(
-            f"🟡 → 🔴 calor: menor → maior concentração de acidentes ({len(acidentes)} ocorrências)"
+            f"Mapa de calor: menor a maior concentração de acidentes ({len(acidentes)} ocorrências)"
         )
     else:
-        legendas.append(f"🔴 pontos vermelhos: acidentes ({len(acidentes)})")
+        legendas.append(f"Pontos vermelhos: acidentes ({len(acidentes)})")
 if mostrar_hospitais:
-    legendas.append(f"🟦 quadrados azuis: unidades de saúde ({len(unidades)})")
+    legendas.append(f"Quadrados azuis: unidades de saúde ({len(unidades)})")
 if mostrar_areas and not areas.empty:
-    legendas.append(
-        "🟧 retângulos laranja: agrupamentos de acidentes distantes das unidades de saúde"
-    )
+    legendas.append("Retângulos laranja: agrupamentos distantes das unidades de saúde")
 if mostrar_areas and not batidas_top.empty:
     legendas.append(
-        f"🟠 pontos laranja: acidentes mais distantes considerados ({len(batidas_top)})"
+        f"Pontos laranja: acidentes mais distantes considerados ({len(batidas_top)})"
     )
 st.caption(" | ".join(legendas) if legendas else "Nenhuma camada visível. Ative uma das opções acima.")
 if mostrar_acidentes and visualizacao == "Mapa de calor":
@@ -235,7 +233,7 @@ if mostrar_acidentes and visualizacao == "Mapa de calor":
 
 if mostrar_areas and not areas.empty:
     st.caption(
-        f"🟧 {len(areas)} áreas de risco a partir das {len(batidas_top)} batidas mais distantes de "
+        f"{len(areas)} áreas de risco a partir das {len(batidas_top)} batidas mais distantes de "
         f"unidades de saúde (de {batidas_top['dist_unidade_km'].min():.1f} a "
         f"{batidas_top['dist_unidade_km'].max():.1f} km). Batidas a até {limite_km:g} km umas das "
         f"outras formam uma área; áreas com menos de {min_batidas} batidas não são desenhadas."

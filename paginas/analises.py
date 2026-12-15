@@ -24,7 +24,7 @@ def barras(dados, categoria, cor, rotulo=None, hover=None):
         customdata=dados[[hover or categoria]],
         hovertemplate=f"{nome}: %{{customdata[0]}}<br>Ocorrências: %{{y}}<extra></extra>",
     )
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, use_container_width=True)
 
 
 periodo = f"{df['data_inversa'].min():%d/%m/%Y} a {df['data_inversa'].max():%d/%m/%Y}"
@@ -79,11 +79,11 @@ with tab_causas:
         fig = px.pie(contagem(df["classificacao_acidente"], "classificacao"),
                      names="classificacao", values="quantidade", hole=0.4,
                      color_discrete_sequence=px.colors.qualitative.Set2)
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, use_container_width=True)
     st.markdown("**Top 10 principais causas**")
     top_causas = contagem(df["causa_acidente"], "Causa do acidente", 10)
     st.dataframe(top_causas.rename(columns={"quantidade": "Total de ocorrências"}),
-                 width="stretch", hide_index=True)
+                 use_container_width=True, hide_index=True)
 
 # Abaixo disso a taxa de mortes por condição oscila demais pra ser comparada
 MIN_OCORRENCIAS_TAXA = 30
@@ -155,7 +155,7 @@ with tab_clima:
                 hovertemplate="%{x}<br>%{y:.1f} a cada 100 acidentes"
                 "<br>Base: %{customdata[0]} acidentes<extra></extra>"
             )
-            st.plotly_chart(fig, width="stretch")
+            st.plotly_chart(fig, use_container_width=True)
 
     st.markdown("**Severidade dos acidentes em cada condição (%)**")
     sev = (
@@ -174,7 +174,7 @@ with tab_clima:
         custom_data=["quantidade"],
     )
     fig.update_traces(hovertemplate="%{y}: %{x:.1f}% (%{customdata[0]} acidentes)<extra></extra>")
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, use_container_width=True)
 
     st.markdown("**Clima x fase do dia (número de acidentes)**")
     cruzado = (
@@ -187,7 +187,7 @@ with tab_clima:
         cruzado, text_auto=True, aspect="auto", color_continuous_scale="Blues",
         labels={"x": "Fase do dia", "y": "Clima", "color": "Acidentes"},
     )
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, use_container_width=True)
 
 with tab_via:
     st.markdown("**Traçado da via**")
@@ -196,7 +196,7 @@ with tab_via:
     st.markdown("**Municípios com maior volume de ocorrências**")
     top_mun = contagem(df["municipio"], "Município", 10)
     st.dataframe(top_mun.rename(columns={"quantidade": "Total de acidentes"}),
-                 width="stretch", hide_index=True)
+                 use_container_width=True, hide_index=True)
 
 COLUNAS_TABELA = {
     "data_inversa": "Data",
@@ -215,7 +215,7 @@ COLUNAS_TABELA = {
 with st.expander("Exibir base de dados em tabela"):
     st.dataframe(
         df[list(COLUNAS_TABELA)].rename(columns=COLUNAS_TABELA),
-        width="stretch",
+        use_container_width=True,
         hide_index=True,
         column_config={"Data": st.column_config.DateColumn("Data", format="DD/MM/YYYY")},
     )
